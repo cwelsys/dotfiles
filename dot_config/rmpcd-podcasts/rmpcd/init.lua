@@ -2,13 +2,12 @@ local home = os.getenv("HOME")
 
 local config = {
 	address = "127.0.0.1:6601",
-	mpris_instance = "podcasts",
 	mpris_identity = "Podcasts",
 }
 
 config.mpris = os.getenv("DBUS_SESSION_BUS_ADDRESS") ~= nil
 
-rmpcd.install("#builtin.playcount")
+rmpcd.install({ url = "https://github.com/rmpc-org/rmpcd-playcount.git" })
 
 rmpcd.install("plugins.resume"):setup({
 	prefixes = { "podcast/" },
