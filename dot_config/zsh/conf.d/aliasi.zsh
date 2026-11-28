@@ -306,11 +306,42 @@ if (( ${+commands[nvidia-settings]} )); then
 fi
 
 skills() {
-  if [[ $1 == add ]]; then
-    npx skills add "${@:2}" -a claude-code --copy
-  else
-    npx skills "$@"
-  fi
+  local arg src names
+  local -i global=0
+  for arg in "${@:2}"; do
+    [[ $arg == --global || ( $arg == -[^-]* && $arg == *g* ) ]] && global=1
+  done
+
+  case $1 in
+    add|a|install|i)
+      if (( global )); then
+        npx skills "$@" -a claude-code --copy
+      else
+        npx skills "$@"
+      fi
+      ;;
+    update|upgrade)
+      if (( ! global )); then
+        npx skills "$1" -p "${@:2}"
+        return
+      fi
+      local lock="${XDG_STATE_HOME:-$HOME/.local/state}/skills/.skill-lock.json"
+      local -a only=("${(@)${@:2}:#-*}")
+      jq -r '$ARGS.positional as $only
+        | .skills | to_entries
+        | map(select(($only | length) == 0 or (.key as $k | $only | index($k))))
+        | group_by([.value.source, .value.ref])[]
+        | [(if .[0].value.sourceType == "github" then .[0].value.source else .[0].value.sourceUrl end)
+            + (if .[0].value.ref then "#" + .[0].value.ref else "" end), (map(.key) | join(" "))]
+        | @tsv' "$lock" --args "${only[@]}" |
+        while IFS=$'\t' read -r src names; do
+          npx skills add "$src" -g -y -a claude-code --copy -s ${=names} </dev/null
+        done
+      ;;
+    *)
+      npx skills "$@"
+      ;;
+  esac
 }
 
 if (( ${+commands[systemctl]} )); then
