@@ -2,6 +2,7 @@
 
 add_newline         = false
 command_timeout     = 500
+scan_timeout        = 69
 continuation_prompt = "[❯❯ ](subtext0)"
 palette             = "mocha"
 follow_symlinks     = false
