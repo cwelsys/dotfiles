@@ -98,8 +98,8 @@ alias grepip='grep -oE "\b((25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})\.){3}(25[0-5]|2[0-
 (( ${+commands[quien]} )) && alias whois='quien'
 
 if (( ${+commands[topgrade]} )); then
-  alias tg='topgrade'
-  alias tgnr='topgrade --disable remotes'
+  alias tg='topgrade --disable self_update'
+  alias tgnr='topgrade --disable remotes --disable self_update'
 fi
 
 (( ${+commands[yt-dlp]} )) && alias yt='yt-dlp'

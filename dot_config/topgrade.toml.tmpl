@@ -33,12 +33,11 @@ first = ["chezmoi"]
 {{- end }}
 remote_topgrades = {{ $chain | toJson }}
 
-remote_topgrade_path = "'topgrade --disable remotes'"
+remote_topgrade_path = "'topgrade --disable remotes --disable self_update'"
 # ssh_arguments = "-o ConnectTimeout=2"
 assume_yes = true
 # cleanup = true
 notify_end = "never"
-no_self_update = true
 
 [pre_commands]
 {{ if lookPath "kernl" }}
