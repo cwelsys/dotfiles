@@ -93,6 +93,29 @@ FZF_ALT_C_COMMAND=
 
 (( ${+commands[zoxide]} )) && eval "$(zoxide init --cmd cd zsh)"
 
+_zsh_completion_dir=$XDG_CACHE_HOME/zsh/completions
+[[ -d $_zsh_completion_dir ]] || mkdir -p $_zsh_completion_dir
+fpath=($_zsh_completion_dir $fpath)
+
+_cache_completion() {
+  local cmd=$1 file=$_zsh_completion_dir/_$1
+  shift
+  (( ${+commands[$cmd]} )) || return
+  [[ -s $file && $file -nt $commands[$cmd] ]] && return
+  local -a run=($cmd "$@")
+  (( ${+commands[setsid]} )) && run=(setsid -w $run)
+  if $run </dev/null >| $file.tmp 2>/dev/null && [[ -s $file.tmp ]]; then
+    mv -f $file.tmp $file
+  else
+    rm -f $file.tmp
+  fi
+}
+
+_cache_completion chezmoi completion zsh
+_cache_completion mise completions zsh
+
+(( ${+commands[mise]} )) && eval "$(mise activate zsh --shims)"
+
 _add_fpath_dirs() {
   for sf_completions in {$XDG_CACHE_HOME,~/Library/Caches}/sf/autocomplete/functions/zsh(N/); do
     fpath=($sf_completions $fpath)
@@ -101,7 +124,6 @@ _add_fpath_dirs() {
 }
 
 _load_completions() {
-  (( ${+commands[zmx]} )) && eval "$(zmx completions zsh)"
   [[ -f $XDG_CONFIG_HOME/claude/hooks/peon-ping/completions.bash ]] && source $XDG_CONFIG_HOME/claude/hooks/peon-ping/completions.bash
   (( ${+commands[op]} )) && eval "$(op completion zsh)" && compdef _op op
 
@@ -135,6 +157,8 @@ _add_fpath_dirs
 
 zinit light Aloxaf/fzf-tab
 
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+
 zinit wait'0a' lucid light-mode for \
     blockf atpull'zinit creinstall -q .' \
         zsh-users/zsh-completions \
@@ -153,12 +177,10 @@ zinit wait'0b' lucid light-mode for \
     OMZP::dirhistory \
     OMZP::colored-man-pages \
     OMZP::jsontools \
-    OMZP::chezmoi \
     OMZP::gcloud \
     OMZP::direnv \
     mafredri/zsh-async \
     cwelsys/zsh-dot-up \
-    wintermi/zsh-mise \
     caarlos0/ports \
     atload'(( ${+widgets[_atuin_search_widget]} )) && bindkey "^H" _atuin_search_widget' \
         hlissner/zsh-autopair \
@@ -170,7 +192,7 @@ zinit wait'0b' lucid light-mode for \
         Freed-Wu/fzf-tab-source
 
 zinit wait'0c' lucid light-mode for \
-    nocd atinit'_load_completions' \
+    nocd atinit'_load_completions' atload'(( ${+functions[_zsh_autosuggest_start]} )) && _zsh_autosuggest_start' \
         zdharma-continuum/fast-syntax-highlighting
 
 setopt extended_history hist_ignore_all_dups \
@@ -230,3 +252,5 @@ bindkey '^[[A' up-line-or-beginning-search
 bindkey '^[OA' up-line-or-beginning-search
 bindkey '^[[B' down-line-or-beginning-search
 bindkey '^[OB' down-line-or-beginning-search
+
+ttyctl -f
