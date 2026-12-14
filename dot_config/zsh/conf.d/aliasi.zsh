@@ -193,11 +193,11 @@ if (( ${+commands[bat]} )); then
 fi
 
 if (( ${+commands[chezmoi]} )); then
-  alias cm='chezmoi'
-  alias cma='chezmoi add'
-  alias cme='chezmoi edit'
-  alias cmu='chezmoi update'
-  alias cmapl='chezmoi apply'
+  alias cm='chezmoi --progress=false'
+  alias cma='cm add'
+  alias cme='cm edit'
+  alias cmu='cm update'
+  alias cmapl='cm apply'
 fi
 
 cdc() { cd "$HOME/.config" || return 1 }
@@ -206,13 +206,13 @@ cdcm() { cd "${DOTFILES:-$HOME/.local/share/chezmoi}" || return 1 }
 
 cmra() {
   if (( $# )); then
-    chezmoi re-add "$@"
+    cm re-add "$@"
     return
   fi
   local files
   files=$(chezmoi status 2>/dev/null | awk '$1 ~ /^.M/ {print $2}')
   if [[ -z $files ]]; then
-    chezmoi re-add
+    cm re-add
     return
   fi
   local selected
@@ -221,7 +221,7 @@ cmra() {
     --preview="chezmoi diff --reverse --pager cat ~/{} 2>/dev/null | delta --pager=never")
   if [[ -n $selected ]]; then
     echo "$selected" | while IFS= read -r file; do
-      chezmoi re-add ~/"$file"
+      cm re-add ~/"$file"
     done
   fi
 }
