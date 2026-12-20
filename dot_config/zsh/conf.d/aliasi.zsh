@@ -193,7 +193,7 @@ if (( ${+commands[bat]} )); then
 fi
 
 if (( ${+commands[chezmoi]} )); then
-  alias cm='chezmoi --progress=false'
+  alias cm='chezmoi'
   alias cma='cm add'
   alias cme='cm edit'
   alias cmu='cm update'
