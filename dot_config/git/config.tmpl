@@ -28,17 +28,10 @@
 [gpg]
   format = ssh
 
-{{- if eq .chezmoi.os "darwin" }}
-{{-   if stat "/Applications/1Password.app/Contents/MacOS/op-ssh-sign" }}
-[gpg "ssh"]
-  program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
-  allowedSignersFile = ~/.config/git/allowed_signers
-{{-   end }}
-{{- else }}
+
 [gpg "ssh"]
   program = ssh-keygen
   allowedSignersFile = ~/.config/git/allowed_signers
-{{- end }}
 
 [init]
   defaultBranch = main

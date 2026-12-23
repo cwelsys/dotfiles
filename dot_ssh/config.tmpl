@@ -14,7 +14,7 @@ Host *
 	ControlPath ~/.ssh/control/%r@%h:%p
 	ControlPersist 600
 {{- if and (eq .chezmoi.os "darwin") (not .isVM) }}
-	IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+	IdentityAgent ~/.bitwarden-ssh-agent.sock
 {{- else }}
 	IdentityFile ~/.ssh/cwel
 {{- end }}
