@@ -95,7 +95,7 @@ FZF_ALT_C_COMMAND=
 
 _zsh_completion_dir=$XDG_CACHE_HOME/zsh/completions
 [[ -d $_zsh_completion_dir ]] || mkdir -p $_zsh_completion_dir
-fpath=($_zsh_completion_dir $fpath)
+fpath=($_zsh_completion_dir $XDG_STATE_HOME/nix/profile/share/zsh/site-functions(N/) $fpath)
 
 _cache_completion() {
   local cmd=$1 file=$_zsh_completion_dir/_$1
@@ -112,9 +112,9 @@ _cache_completion() {
 }
 
 _cache_completion chezmoi completion zsh
-_cache_completion mise completions zsh
+_cache_completion secretspec completions zsh
 
-(( ${+commands[mise]} )) && eval "$(mise activate zsh --shims)"
+(( ${+commands[devenv]} )) && eval "$(devenv hook zsh)"
 
 _add_fpath_dirs() {
   for sf_completions in {$XDG_CACHE_HOME,~/Library/Caches}/sf/autocomplete/functions/zsh(N/); do
