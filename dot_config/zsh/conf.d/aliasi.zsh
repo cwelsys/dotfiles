@@ -21,6 +21,7 @@ alias rm='rm -i'
 alias cp='cp -i'
 alias mv='mv -i'
 alias mkdir='mkdir -pv'
+alias nix='noglob nix'
 
 y() {
   local tmp=$(mktemp -t yazi-cwd.XXXXXX) cwd zdir
