@@ -21,6 +21,8 @@ for conf in "$ENV_DIR"/*.conf; do
   done <"$conf"
 done
 
+[[ -d /Applications/Bitwarden.app ]] && open -gja Bitwarden || true
+
 # and also
 if command -v mousecloak >/dev/null 2>&1; then
   CAPE="$HOME/Library/Application Support/Mousecape/capes/bibata.modern.ice.420.cape"
