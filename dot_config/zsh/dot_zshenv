@@ -203,7 +203,7 @@ esac
 if [[ $OSTYPE == darwin* ]]; then
   export LANG="${LANG:-en_US.UTF-8}"
   export OP_BIOMETRIC_UNLOCK_ENABLED="true"
-  [[ -z $SSH_CONNECTION && -S ~/.bitwarden-ssh-agent.sock ]] && export SSH_AUTH_SOCK=~/.bitwarden-ssh-agent.sock
+  [[ -z $SSH_CONNECTION && -S $XDG_STATE_HOME/bitwarden-ssh-agent.sock ]] && export SSH_AUTH_SOCK=$XDG_STATE_HOME/bitwarden-ssh-agent.sock
   export PLAYWRIGHT_MCP_EXECUTABLE_PATH="/Applications/Helium.app/Contents/MacOS/Helium"
 else
   export PLAYWRIGHT_MCP_EXECUTABLE_PATH="/usr/bin/chromium"
