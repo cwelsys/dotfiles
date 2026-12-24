@@ -4,3 +4,6 @@
 {{ $h.sshKey }} cwel@{{ $n }}
 {{ end -}}
 {{ end -}}
+{{ range $n, $k := .sshClients -}}
+{{ $k }} cwel@{{ $n }}
+{{ end -}}
