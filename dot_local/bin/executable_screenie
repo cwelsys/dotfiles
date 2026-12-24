@@ -8,6 +8,8 @@ Usage: screenie [FILE]
 
 Arguments:
   FILE    Path to ascii file
+
+Press q or Ctrl-C to quit.
 EOF
 }
 
@@ -63,6 +65,7 @@ fx=$(command -v ttfx || command -v tte) || {
   exit 1
 }
 child=
+quit=
 tty_state=$(stty -g 2>/dev/null)
 
 exit_screenie() {
@@ -76,11 +79,20 @@ exit_screenie() {
 run() {
   "$@" &
   child=$!
-  wait "$child"
+  while kill -0 "$child" 2>/dev/null; do
+    if [[ -t 0 ]]; then
+      read -rsn 1 -t 0.2 key && [[ "$key" == [qQ] ]] && quit=1
+    else
+      wait "$child"
+    fi
+    [[ -n "$quit" ]] && exit 0
+  done
   child=
 }
 
-trap exit_screenie INT TERM HUP QUIT EXIT
+trap 'quit=1' INT TERM HUP QUIT
+trap exit_screenie EXIT
+stty -echo 2>/dev/null
 
 while true; do
   run "$fx" -i "$file_path" \
