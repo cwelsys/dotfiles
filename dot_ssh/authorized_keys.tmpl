@@ -1,5 +1,4 @@
-{{ .sshId }} cwel@cwel.sh
-{{ range $n, $h := .hosts -}}
+{{- range $n, $h := .hosts -}}
 {{ if and (hasKey $h "sshKey") (ne (get $h "trusted" | toString) "false") -}}
 {{ $h.sshKey }} cwel@{{ $n }}
 {{ end -}}

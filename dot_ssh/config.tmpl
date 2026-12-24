@@ -18,7 +18,6 @@ Host *
 	IdentitiesOnly yes
 {{- end }}
 	IdentityFile ~/.ssh/id_ed25519
-	IdentityFile ~/.ssh/cwel
 {{- $fleet := dict -}}{{- if hasKey . "hosts" -}}{{- $fleet = .hosts -}}{{- end -}}
 {{- range $n, $h := $fleet }}
 {{- if ne $n $.hostname }}
