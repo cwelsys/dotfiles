@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Wrapper to run tte on some ascii
+# Wrapper to run ttfx (or tte) on some ascii
 
 show_help() {
   cat <<EOF
@@ -57,20 +57,33 @@ else
   fi
 fi
 
-if ! command -v tte &>/dev/null; then
-  echo "Error: tte command not found"
+HOLD_SECONDS=10
+fx=$(command -v ttfx || command -v tte) || {
+  echo "Error: neither ttfx nor tte found" >&2
   exit 1
-fi
+}
+child=
+tty_state=$(stty -g 2>/dev/null)
 
 exit_screenie() {
-  pkill -x tte 2>/dev/null
+  trap - EXIT
+  [[ -n "$child" ]] && kill "$child" 2>/dev/null && wait "$child" 2>/dev/null
+  [[ -n "$tty_state" ]] && stty "$tty_state" 2>/dev/null
+  printf '\e[?25h\n'
   exit 0
 }
 
-trap exit_screenie SIGINT SIGTERM SIGHUP SIGQUIT
+run() {
+  "$@" &
+  child=$!
+  wait "$child"
+  child=
+}
+
+trap exit_screenie INT TERM HUP QUIT EXIT
 
 while true; do
-  tte -i "$file_path" \
+  run "$fx" -i "$file_path" \
     --frame-rate 120 \
     --canvas-width 0 \
     --canvas-height 0 \
@@ -81,4 +94,5 @@ while true; do
     --exclude-effects matrix synthgrid sweep \
     --no-eol \
     --no-restore-cursor
+  run sleep "$HOLD_SECONDS"
 done

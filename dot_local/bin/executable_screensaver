@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+HOLD_SECONDS=10
 PIDFILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/screensaver.pid"
 
 signal_runner() { # $1 = signal name
@@ -22,26 +23,27 @@ esac
 
 if [[ "$1" == "--run" ]]; then
   echo $$ >"$PIDFILE"
-  tte_pid= # empty = paused
+  fx_pid= # empty = paused
 
-  start_tte() {
-    tte -i ~/Pictures/screensaver.txt \
+  start_fx() {
+    hold_until=
+    ttfx -i ~/Pictures/screensaver.txt \
       --frame-rate 60 \
       --canvas-width 0 --canvas-height 0 \
       --reuse-canvas --anchor-canvas c --anchor-text c \
       --random-effect --exclude-effects matrix synthgrid sweep \
       --no-eol --no-restore-cursor &
-    tte_pid=$!
+    fx_pid=$!
   }
 
-  stop_tte() {
-    [[ -n "$tte_pid" ]] && kill "$tte_pid" 2>/dev/null
-    tte_pid=
+  stop_fx() {
+    [[ -n "$fx_pid" ]] && kill "$fx_pid" 2>/dev/null
+    fx_pid=
     printf '\e[2J\e[H' # clear to black while paused
   }
 
   cleanup() {
-    stop_tte
+    stop_fx
     rm -f "$PIDFILE"
     stty echo 2>/dev/null
     printf '\e[?1003l' # disable mouse reporting
@@ -49,22 +51,25 @@ if [[ "$1" == "--run" ]]; then
   }
 
   trap cleanup INT TERM HUP
-  trap '[[ -n "$tte_pid" ]] && stop_tte' USR1  # monitor off -> pause
-  trap '[[ -z "$tte_pid" ]] && start_tte' USR2 # monitor on  -> resume
+  trap '[[ -n "$fx_pid" ]] && stop_fx' USR1  # monitor off -> pause
+  trap '[[ -z "$fx_pid" ]] && start_fx' USR2 # monitor on  -> resume
 
   stty -echo 2>/dev/null
   printf '\e[?1003h' # report mouse movement so motion also dismisses
 
-  start_tte
+  start_fx
   while true; do
     # any keypress or mouse movement dismisses the screensaver
     read -rt 0.2 -n 1 -s && cleanup
-    # restart with a fresh effect when the current one finishes (while animating)
-    [[ -n "$tte_pid" ]] && ! kill -0 "$tte_pid" 2>/dev/null && start_tte
+    # hold the finished text, then restart with a fresh effect (while animating)
+    if [[ -n "$fx_pid" ]] && ! kill -0 "$fx_pid" 2>/dev/null; then
+      : "${hold_until:=$((SECONDS + HOLD_SECONDS))}"
+      ((SECONDS >= hold_until)) && start_fx
+    fi
   done
 fi
 
-command -v tte &>/dev/null || exit 1
+command -v ttfx &>/dev/null || exit 1
 pgrep -f "app-id=screensaver" >/dev/null && exit 0
 
 exec kitten panel \

@@ -17,11 +17,11 @@ binds {
 
     Mod+Shift+C hotkey-overlay-title="Color Picker" { spawn "dms" "color" "pick" "-a"; }
 
-    Mod+Shift+S hotkey-overlay-title="Screenshot" { spawn "screenshot"; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot" { spawn "dms" "ipc" "call" "capture" "screenshot" "region"; }
 
-    Mod+Ctrl+S hotkey-overlay-title="Screen Record (gif)" { spawn "screenrecord"; }
+    Mod+Ctrl+S hotkey-overlay-title="Screen Record (gif)" { spawn "dms" "ipc" "call" "capture" "record" "gif"; }
 
-    Mod+Shift+Ctrl+S hotkey-overlay-title="Screen Record" { spawn "screenrecord" "--video"; }
+    Mod+Shift+Ctrl+S hotkey-overlay-title="Screen Record" { spawn "dms" "ipc" "call" "capture" "record" "video"; }
 
     Mod+Return hotkey-overlay-title="Open Terminal" { spawn "nirirun" "kitty"; }
 
