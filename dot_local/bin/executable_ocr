@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+if dms ipc call capture ocr 2>/dev/null | grep -q '^CAPTURE_'; then
+  exit 0
+fi
+
 SELECTION=$(slurp -b '#00000066' -c '#ffffffcc' -w 2 2>/dev/null)
 
 [ -z "$SELECTION" ] && exit 0
