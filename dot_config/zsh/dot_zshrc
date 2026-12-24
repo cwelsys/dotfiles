@@ -18,7 +18,7 @@ HISTSIZE=290000
 SAVEHIST=$HISTSIZE
 
 () {
-  local key=~/.ssh/cwel
+  local key=~/.ssh/id_ed25519
   [[ -f $key && -S $SSH_AUTH_SOCK ]] || return
   local sig=$(ssh-keygen -lf "$key" 2>/dev/null | awk '{print $2}')
   [[ -n $sig ]] || return
