@@ -15,16 +15,19 @@ Host *
 	ControlPersist 600
 {{- if and (eq .chezmoi.os "darwin") (not .isVM) }}
 	IdentityAgent ~/.local/state/bitwarden-ssh-agent.sock
-{{- else }}
-	IdentityFile ~/.ssh/cwel
+	IdentitiesOnly yes
 {{- end }}
+	IdentityFile ~/.ssh/id_ed25519
+	IdentityFile ~/.ssh/cwel
 {{- $fleet := dict -}}{{- if hasKey . "hosts" -}}{{- $fleet = .hosts -}}{{- end -}}
 {{- range $n, $h := $fleet }}
 {{- if ne $n $.hostname }}
 Host {{ $n }}
 	HostName {{ $n }}
 	User cwel
+{{- if ne (get $h "trusted" | toString) "false" }}
 	ForwardAgent yes
+{{- end }}
 {{ end }}
 {{- end }}
 Host lgtv

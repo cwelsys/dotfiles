@@ -1,1 +1,6 @@
 {{ .email }} {{ .sshId }}
+{{ range $n, $h := .hosts -}}
+{{ if hasKey $h "sshKey" -}}
+{{ $.email }} {{ $h.sshKey }}
+{{ end -}}
+{{ end -}}

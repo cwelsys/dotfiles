@@ -16,7 +16,11 @@
 [user]
   name = Connor Welsh
   email = {{ .email }}
+{{- if hasKey (get .hosts .hostname | default dict) "sshKey" }}
+  signingkey = ~/.ssh/id_ed25519.pub
+{{- else }}
   signingkey = {{ .sshId }}
+{{- end }}
 
 [github]
   user = cwelsys
