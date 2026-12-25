@@ -7,8 +7,12 @@ import shutil
 import subprocess
 import sys
 
-RUNTIME = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
-KITTY_SOCKET_GLOB = "/tmp/mykitty-*"
+RUNTIME = os.environ.get("XDG_RUNTIME_DIR") or (
+    os.environ.get("TMPDIR", "/tmp")
+    if sys.platform == "darwin"
+    else f"/run/user/{os.getuid()}"
+)
+KITTY_SOCKET_GLOB = "/tmp/mykitty*"
 
 
 def resolve(name, *fallbacks):
@@ -33,19 +37,10 @@ def nvim_remote(server, files):
 
 
 def _ppid_map():
-    parents = {}
-    for stat in glob.glob("/proc/[0-9]*/stat"):
-        try:
-            with open(stat) as f:
-                data = f.read()
-            pid = int(data.split(" ", 1)[0])
-            # comm may contain spaces/parens; fields after the last ')' are
-            #: state ppid pgrp ...
-            after = data.rsplit(")", 1)[1].split()
-            parents[pid] = int(after[1])
-        except (OSError, ValueError, IndexError):
-            continue
-    return parents
+    out = subprocess.run(
+        ["ps", "-axo", "pid=,ppid="], capture_output=True, text=True
+    ).stdout
+    return {int(pid): int(ppid) for pid, ppid in map(str.split, out.splitlines())}
 
 
 def _descendants(pid, parents):
