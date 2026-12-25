@@ -2,6 +2,10 @@ return {
   { "fladson/vim-kitty", ft = "kitty" },
   { "ron-rs/ron.vim", ft = "ron" },
   {
+    "nvim-treesitter/nvim-treesitter",
+    opts = { indent = { disable = { "bash" } } },
+  },
+  {
     "MeanderingProgrammer/render-markdown.nvim",
     config = function()
       require("render-markdown").setup({
