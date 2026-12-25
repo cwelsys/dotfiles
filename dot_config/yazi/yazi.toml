@@ -58,7 +58,7 @@ prepend_rules = [
 
 [opener]
 edit = [
-  { run = 'command -v nvim-open >/dev/null && nvim-open --existing %s || ${EDITOR:-vi} %s', desc = "$EDITOR", block = true, for = "unix" },
+  { run = "ya pub nvim-open --list %s", desc = "$EDITOR", for = "unix" },
 ]
 
 open = [

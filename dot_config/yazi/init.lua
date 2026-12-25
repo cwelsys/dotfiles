@@ -104,6 +104,8 @@ require("no-header"):setup()
 
 require("term-cwd"):setup()
 
+require("nvim-open"):setup()
+
 Status:children_add(function()
 	local h = cx.tab.current.hovered
 	if not h or ya.target_family() ~= "unix" then
