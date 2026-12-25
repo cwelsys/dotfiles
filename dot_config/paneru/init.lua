@@ -135,9 +135,62 @@ local home_workspaces = {
 	["^net%.kovidgoyal%.kitty$"] = 2,
 }
 
+local float_secondary_windows = {
+	["app.zen-browser.zen"] = true,
+}
+
+local function has_older_tiled_sibling(event, ws)
+	return ws:find(function(window)
+		return window.bundle_id == event.bundle_id
+			and window.id < event.window_id
+			and window.managed
+			and not window.floating
+	end) ~= nil
+end
+
+local function float_at_opening_size(event, ws)
+	local display = ws:display_of(event.window_id)
+	if not display then
+		return ws:float(event.window_id)
+	end
+	return ws:float(event.window_id, {
+		x = (event.frame.x - display.x) / display.width,
+		y = (event.frame.y - display.y) / display.height,
+		width = event.frame.width / display.width,
+		height = event.frame.height / display.height,
+	})
+end
+
+local function float_key(bundle_id)
+	return "float_app." .. bundle_id
+end
+
+paneru.bind("ctrl + alt + shift + cmd - o", function(ws)
+	local window = ws:window(ws:focused())
+	if not window or not window.bundle_id or window.bundle_id == "" then
+		return paneru.flash("No app to remember")
+	end
+	local key = float_key(window.bundle_id)
+	if paneru.state.get(key) then
+		paneru.state.set(key, nil)
+		paneru.flash("Tiling " .. window.app_name)
+		return ws:sink(window.id)
+	end
+	paneru.state.set(key, true)
+	paneru.flash("Always floating " .. window.app_name)
+	if not window.floating then
+		return ws:float(window.id)
+	end
+end)
+
 paneru.on("window_spawned", function(event, ws)
 	if event.floating or not event.managed then
 		return
+	end
+	local remembered = event.bundle_id and paneru.state.get(float_key(event.bundle_id))
+	local secondary = float_secondary_windows[event.bundle_id] and has_older_tiled_sibling(event, ws)
+	if remembered or secondary then
+		return float_at_opening_size(event, ws)
 	end
 	for pattern, workspace in pairs(home_workspaces) do
 		if event.bundle_id and event.bundle_id:match(pattern) then
