@@ -236,6 +236,10 @@ zstyle ':fzf-tab:*' fzf-pad 4
 
 bindkey ' ' magic-space
 bindkey '^[[3~' delete-char
+_noop() { }
+zle -N _noop
+bindkey '^[[5~' _noop
+bindkey '^[[6~' _noop
 bindkey "^A" beginning-of-line
 bindkey "^E" end-of-line
 bindkey '^[[H' beginning-of-line

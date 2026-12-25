@@ -95,9 +95,6 @@ clear_all_shortcuts yes
 macos_option_as_alt yes
 
 # aliases
-action_alias kmux_split launch --type=background --cwd=current --copy-env kmux split
-action_alias kmux_lsplit launch --type=background --copy-env kmux split --cwd ~
-action_alias kmux_bg launch --type=background --copy-env kmux
 action_alias resize kitten relative_resize.py
 
 # leaders
@@ -127,7 +124,6 @@ map cmd+k no_op
 
 # cmd
 map --mode leader shift+; kitty_shell overlay
-map --mode leader p launch --type=overlay --copy-env kmux
 
 # copy/paste
 map ctrl+c copy_or_interrupt
@@ -175,6 +171,8 @@ map --mode leader u open_url_with_hints
 map --mode leader y input_unicode_character
 
 # scrollback
+map page_up scroll_page_up
+map page_down scroll_page_down
 map {{ $mod }}+page_up scroll_page_up
 map {{ $mod }}+page_down scroll_page_down
 map kitty_mod+g scroll_home
@@ -245,10 +243,10 @@ map --mode leader 9 goto_tab 9
 map --mode leader 0 goto_tab 10
 
 # splits
-map kitty_mod+\ kmux_split v
-map kitty_mod+minus kmux_split h
-map --mode leader \ kmux_lsplit v
-map --mode leader - kmux_lsplit h
+map kitty_mod+\ launch --location=vsplit --cwd=current
+map kitty_mod+minus launch --location=hsplit --cwd=current
+map --mode leader \ launch --location=vsplit --cwd=~
+map --mode leader - launch --location=hsplit --cwd=~
 
 # move panes
 map --mode leader m detach_window ask

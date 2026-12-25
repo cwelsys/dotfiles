@@ -87,7 +87,14 @@ return {
   {
     "mrjones2014/smart-splits.nvim",
     lazy = false,
-    build = "./kitty/install-kittens.bash",
+    dependencies = {
+      { "smart-splits-nvim/backend-kitty", main = "smart-splits-backend-kitty", opts = {} },
+    },
+    opts = {
+      mux = {
+        backend = vim.env.KITTY_LISTEN_ON and "smart-splits-backend-kitty" or nil,
+      },
+    },
     keys = {
       -- Navigation
       {
