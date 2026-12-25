@@ -108,6 +108,28 @@ fi
 if (( ${+commands[claude]} )); then
   alias cc='claude'
   alias cr='claude --resume'
+
+  if [[ -n $KITTY_WINDOW_ID ]] && (( ${+commands[kitten]} )); then
+    claude() {
+      command claude "$@"
+      local rc=$?
+      [[ -t 1 ]] && typeset -g _claude_hint_pending=1
+      return rc
+    }
+
+    _claude_hint_erase() {
+      (( ${+_claude_hint_pending} )) || return 0
+      unset _claude_hint_pending
+      local out=${"$(kitten @ get-text --self --extent last_cmd_output 2>/dev/null)"#$'\n'}
+      local -a lines=("${(@f)out}")
+      (( $#lines == 2 )) || return 0
+      [[ $lines[1] == 'Resume this session with:' && $lines[2] == claude\ --* ]] || return 0
+      kitten @ action --self clear_terminal last_command active >/dev/null 2>&1
+    }
+
+    autoload -Uz add-zle-hook-widget
+    add-zle-hook-widget line-init _claude_hint_erase
+  fi
 fi
 
 (( ${+commands[opencode]} )) && alias opc='opencode'
